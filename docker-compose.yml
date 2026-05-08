@@ -1,0 +1,142 @@
+version: "3.9"
+
+services:
+  # ---- 基础设施 ----
+
+  redis:
+    image: redis:7-alpine
+    container_name: vdts-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 5
+
+  # ---- API 网关 ----
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: services/api_gateway/Dockerfile
+    container_name: vdts-api-gateway
+    ports:
+      - "8000:8000"
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+    env_file:
+      - .env
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ---- 调度引擎 ----
+
+  agent-engine:
+    build:
+      context: .
+      dockerfile: services/agent_engine/Dockerfile
+    container_name: vdts-agent-engine
+    ports:
+      - "8001:8001"
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+    env_file:
+      - .env
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ---- 核心智能体 ----
+
+  medication-agent:
+    build:
+      context: .
+      dockerfile: services/medication_agent/Dockerfile
+    container_name: vdts-medication-agent
+    ports:
+      - "8002:8002"
+    env_file:
+      - .env
+    restart: unless-stopped
+
+  data-collection-agent:
+    build:
+      context: .
+      dockerfile: services/data_collection_agent/Dockerfile
+    container_name: vdts-data-collection-agent
+    ports:
+      - "8003:8003"
+    env_file:
+      - .env
+    restart: unless-stopped
+
+  intervention-agent:
+    build:
+      context: .
+      dockerfile: services/intervention_agent/Dockerfile
+    container_name: vdts-intervention-agent
+    ports:
+      - "8004:8004"
+    env_file:
+      - .env
+    restart: unless-stopped
+
+  efficacy-agent:
+    build:
+      context: .
+      dockerfile: services/efficacy_agent/Dockerfile
+    container_name: vdts-efficacy-agent
+    ports:
+      - "8005:8005"
+    env_file:
+      - .env
+    restart: unless-stopped
+
+  # ---- AI 能力层 ----
+
+  rag-service:
+    build:
+      context: .
+      dockerfile: services/rag_service/Dockerfile
+    container_name: vdts-rag-service
+    ports:
+      - "8006:8006"
+    env_file:
+      - .env
+    restart: unless-stopped
+
+  knowledge-graph:
+    build:
+      context: .
+      dockerfile: services/knowledge_graph/Dockerfile
+    container_name: vdts-knowledge-graph
+    ports:
+      - "8007:8007"
+    restart: unless-stopped
+
+  # ---- 强化学习 ----
+
+  rl-optimizer:
+    build:
+      context: .
+      dockerfile: services/rl_optimizer/Dockerfile
+    container_name: vdts-rl-optimizer
+    ports:
+      - "8008:8008"
+    restart: unless-stopped
+
+  # ---- 前端 ----
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: vdts-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api-gateway
+    restart: unless-stopped
