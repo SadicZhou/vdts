@@ -21,7 +21,7 @@ celery==5.4.0
 openai==1.58.1
 langchain==0.3.14
 langchain-openai==0.2.14
-chromadb==0.5.23
+chromadb>=1.5.0
 
 # 知识图谱
 networkx==3.4.2
@@ -29,15 +29,14 @@ py2neo==2021.2.4
 
 # 数据处理
 pandas==2.2.3
-numpy==1.26.4
-pydantic==2.10.4
+numpy>=2.0.0
 Pillow==11.0.0
 pytesseract==0.3.13
 
 # 强化学习
-stable-baselines3==2.4.0
-gymnasium==1.0.0
-torch==2.5.1
+stable-baselines3>=2.5.0
+gymnasium>=1.0.0
+torch>=2.6.0
 
 # 工具
 python-dotenv==1.0.1
